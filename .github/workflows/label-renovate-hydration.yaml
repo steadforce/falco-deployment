@@ -16,7 +16,7 @@ jobs:
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
-    uses: steadforce/steadops-workflows/.github/workflows/label-renovate-hydration.yaml@40abeb4c042f5617a44020c2b32967c586820aba # v4.5.2
+    uses: steadforce/steadops-workflows/.github/workflows/label-renovate-hydration.yaml@5398df02e53bbb57e61eea5a6c1fca55b319576e # v4.5.4
     with:
       sha: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
       helm-version: v3.19.0
