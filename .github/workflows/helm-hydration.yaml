@@ -14,6 +14,6 @@ permissions:
 
 jobs:
   hydration:
-    uses: steadforce/steadops-workflows/.github/workflows/helm-hydration.yaml@v4.5.2
+    uses: steadforce/steadops-workflows/.github/workflows/helm-hydration.yaml@v4.5.4
     with:
       helm-version: v3.19.0
