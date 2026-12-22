@@ -6,10 +6,10 @@ metadata:
   name: falco-k8s-metacollector
   namespace: falco
   labels:
-    helm.sh/chart: k8s-metacollector-0.1.10
+    helm.sh/chart: k8s-metacollector-0.3.3
     app.kubernetes.io/name: k8s-metacollector
     app.kubernetes.io/instance: falco
-    app.kubernetes.io/version: "0.1.1"
+    app.kubernetes.io/version: "0.1.5"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: "metadata-collector"
 spec:
@@ -35,14 +35,14 @@ spec:
           securityContext:
             capabilities:
               drop:
-                - ALL
-          image: "docker.io/falcosecurity/k8s-metacollector:0.1.1"
+              - ALL
+          image: "docker.io/falcosecurity/k8s-metacollector:0.1.5"
           imagePullPolicy: IfNotPresent
           command:
             - /meta-collector
           args:
             - run
-          ports:
+          ports:            
             - name: "broker-grpc"
               containerPort: 45000
               protocol: TCP
@@ -66,4 +66,5 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 15
             timeoutSeconds: 5
-          resources: {}
+          resources:
+            {}
