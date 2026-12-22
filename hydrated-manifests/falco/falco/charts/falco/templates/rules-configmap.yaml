@@ -21,8 +21,8 @@ data:
       condition: >
         (container.image.repository in (
           docker.io/stakater/forecastle,
-          gcr.io/istio-release/pilot,
-          gcr.io/istio-release/proxyv2,
+          docker.io/istio/pilot,
+          docker.io/istio/proxyv2,
           ghcr.io/chaos-mesh/chaos-mesh,
           registry.k8s.io/autoscaling/vpa-admission-controller,
           ghcr.io/kyverno/background-controller,
