@@ -6,10 +6,10 @@ metadata:
   name: falco
   namespace: falco
   labels:
-    helm.sh/chart: falco-8.0.5
+    helm.sh/chart: falco-9.2.2
     app.kubernetes.io/name: falco
     app.kubernetes.io/instance: falco
-    app.kubernetes.io/version: "0.43.1"
+    app.kubernetes.io/version: "0.45.2"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
@@ -23,11 +23,12 @@ spec:
         app.kubernetes.io/name: falco
         app.kubernetes.io/instance: falco
       annotations:
-        checksum/config: 840de21983d4afe177562e4fd3c45988d3731ec7ff9d1e0bc20f02c71b17d9d9
-        checksum/rules: f94858a013441b1235d710a947610ccb4d3e2342f662b3c085d7500f81f07f06
+        checksum/config: 7f6eb8e1fe2fbed7baf6604ad7d6681209f0f8945a0fad18b292a545088bb12e
+        checksum/rules: f02e5887025b849616ef46fb555cdc6b573bbc8a3b9a4b889d134d9d88d13a27
         checksum/certs: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     spec:
       serviceAccountName: falco
+      priorityClassName: system-node-critical
       tolerations:
         - effect: NoSchedule
           key: node-role.kubernetes.io/master
@@ -35,7 +36,7 @@ spec:
           key: node-role.kubernetes.io/control-plane
       containers:
         - name: falco
-          image: docker.io/falcosecurity/falco:0.43.1
+          image: docker.io/falcosecurity/falco:0.45.2
           imagePullPolicy: IfNotPresent
           resources:
             limits:
@@ -47,7 +48,7 @@ spec:
           securityContext:
             privileged: true
           args:
-            - /usr/bin/falco
+            - /usr/bin/falco        
           env:
             - name: HOST_ROOT
               value: /host
@@ -89,26 +90,29 @@ spec:
               path: /healthz
               port: 8765
           volumeMounts:
-            - mountPath: /host/var/run/docker.sock
+            - mountPath: /host/var/run
               name: container-engine-socket-0
-            - mountPath: /host/run/podman/podman.sock
+            - mountPath: /host/run/podman
               name: container-engine-socket-1
-            - mountPath: /host/run/host-containerd/containerd.sock
+            - mountPath: /host/run/host-containerd
               name: container-engine-socket-2
-            - mountPath: /host/run/containerd/containerd.sock
+            - mountPath: /host/run/containerd
               name: container-engine-socket-3
-            - mountPath: /host/run/crio/crio.sock
+            - mountPath: /host/run/crio
               name: container-engine-socket-4
-            - mountPath: /host/run/k3s/containerd/containerd.sock
+            - mountPath: /host/run/k3s/containerd
               name: container-engine-socket-5
             - mountPath: /etc/falco
               name: rulesfiles-install-dir
             - mountPath: /usr/share/falco/plugins
               name: plugins-install-dir
+            - mountPath: /etc/falco/config.d
+              name: specialized-falco-configs
             - mountPath: /root/.falco
               name: root-falco-fs
             - mountPath: /host/proc
               name: proc-fs
+              readOnly: true
             - mountPath: /host/etc
               name: etc-fs
               readOnly: true
@@ -121,7 +125,7 @@ spec:
             - mountPath: /etc/falco/rules.d
               name: rules-volume
         - name: falcoctl-artifact-follow
-          image: docker.io/falcosecurity/falcoctl:0.12.2
+          image: docker.io/falcosecurity/falcoctl:0.14.3
           imagePullPolicy: IfNotPresent
           args:
             - artifact
@@ -139,7 +143,7 @@ spec:
               name: artifact-state-dir
       initContainers:
         - name: falcoctl-artifact-install
-          image: docker.io/falcosecurity/falcoctl:0.12.2
+          image: docker.io/falcosecurity/falcoctl:0.14.3
           imagePullPolicy: IfNotPresent
           args:
             - artifact
@@ -157,23 +161,25 @@ spec:
               name: artifact-state-dir
       volumes:
         - hostPath:
-            path: /var/run/docker.sock
+            path: /var/run
           name: container-engine-socket-0
         - hostPath:
-            path: /run/podman/podman.sock
+            path: /run/podman
           name: container-engine-socket-1
         - hostPath:
-            path: /run/host-containerd/containerd.sock
+            path: /run/host-containerd
           name: container-engine-socket-2
         - hostPath:
-            path: /run/containerd/containerd.sock
+            path: /run/containerd
           name: container-engine-socket-3
         - hostPath:
-            path: /run/crio/crio.sock
+            path: /run/crio
           name: container-engine-socket-4
         - hostPath:
-            path: /run/k3s/containerd/containerd.sock
+            path: /run/k3s/containerd
           name: container-engine-socket-5
+        - name: specialized-falco-configs
+          emptyDir: {}
         - name: plugins-install-dir
           emptyDir: {}
         - name: rulesfiles-install-dir
@@ -181,7 +187,7 @@ spec:
         - name: artifact-state-dir
           emptyDir: {}
         - name: root-falco-fs
-          emptyDir: {}
+          emptyDir: {}  
         - name: boot-fs
           hostPath:
             path: /boot
@@ -210,8 +216,8 @@ spec:
           configMap:
             name: falco
             items:
-              - key: falco.yaml
-                path: falco.yaml
+            - key: falco.yaml
+              path: falco.yaml
         - name: rules-volume
           configMap:
             name: falco-rules
