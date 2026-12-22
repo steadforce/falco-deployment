@@ -6,10 +6,10 @@ metadata:
   name: falco-rules
   namespace: falco
   labels:
-    helm.sh/chart: falco-8.0.5
+    helm.sh/chart: falco-9.1.0
     app.kubernetes.io/name: falco
     app.kubernetes.io/instance: falco
-    app.kubernetes.io/version: "0.43.1"
+    app.kubernetes.io/version: "0.44.1"
     app.kubernetes.io/managed-by: Helm
 data:
   customized-local-rules.yaml: |-
@@ -34,8 +34,8 @@ data:
       condition: >
         (container.image.repository in (
           docker.io/stakater/forecastle,
-          gcr.io/istio-release/pilot,
-          gcr.io/istio-release/proxyv2,
+          docker.io/istio/pilot,
+          docker.io/istio/proxyv2,
           ghcr.io/chaos-mesh/chaos-mesh,
           registry.k8s.io/autoscaling/vpa-admission-controller,
           ghcr.io/kyverno/background-controller,
