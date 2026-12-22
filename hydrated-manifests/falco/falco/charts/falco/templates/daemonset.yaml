@@ -24,10 +24,11 @@ spec:
         app.kubernetes.io/instance: falco
       annotations:
         checksum/config: c927000c88375b54c4d9f7a4e1f99ba2dd69a431cfb58edcb2e5ae4fcad4b919
-        checksum/rules: 2718119c4b0d7cfd0c652356eb7ed0c00e4507998e899c515ac9583686f61d40
+        checksum/rules: ff03d1c3c8ff10df000643f0cf94467cb14bdbe7e6c19ce9a83689928a0dfa5f
         checksum/certs: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     spec:
       serviceAccountName: falco
+      priorityClassName: system-node-critical
       tolerations:
         - effect: NoSchedule
           key: node-role.kubernetes.io/master
@@ -47,7 +48,7 @@ spec:
           securityContext:
             privileged: true
           args:
-            - /usr/bin/falco
+            - /usr/bin/falco        
           env:
             - name: HOST_ROOT
               value: /host
@@ -181,7 +182,7 @@ spec:
         - name: artifact-state-dir
           emptyDir: {}
         - name: root-falco-fs
-          emptyDir: {}
+          emptyDir: {}  
         - name: boot-fs
           hostPath:
             path: /boot
@@ -201,7 +202,7 @@ spec:
           hostPath:
             path: /proc
         - name: falcoctl-config-volume
-          configMap:
+          configMap: 
             name: falco-falcoctl
             items:
               - key: falcoctl.yaml
@@ -210,8 +211,8 @@ spec:
           configMap:
             name: falco
             items:
-              - key: falco.yaml
-                path: falco.yaml
+            - key: falco.yaml
+              path: falco.yaml
         - name: rules-volume
           configMap:
             name: falco-rules
